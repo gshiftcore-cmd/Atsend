@@ -1,0 +1,27 @@
+name: atsend
+description: Fast local file sharing
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.11.0
+dependencies:
+  flutter:
+    sdk: flutter
+  file_picker: 11.0.3
+  qr_flutter: 4.1.0
+  mobile_scanner: 5.2.3
+dev_dependencies:
+  flutter_launcher_icons: 0.14.3
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/app_icon_512.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  windows:
+    generate: true
+    image_path: "assets/app_icon_512.png"
+  image_path: "assets/app_icon_512.png"
+  min_sdk_android: 21
