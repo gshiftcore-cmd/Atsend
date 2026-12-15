@@ -1,0 +1,57 @@
+name: Build ATsend
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+      - run: flutter create --project-name atsend --org lk.atsend --platforms=android .
+      - name: Permissions, name and icon
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' $M
+          sed -i 's/android:label="atsend"/android:label="ATsend"/' $M
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: flutter build apk --split-per-abi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: atsend-android
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: choco install unzip --no-progress -y
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+          channel: stable
+      - run: flutter create --project-name atsend --org lk.atsend --platforms=windows .
+      - name: Rename window title
+        shell: bash
+        run: |
+          sed -i 's/L"atsend"/L"ATsend"/' windows/runner/main.cpp
+          sed -i '/FileDescription\|ProductName/s/"atsend"/"ATsend"/' windows/runner/Runner.rc
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: flutter build windows
+      - name: Add runtime DLLs
+        run: Copy-Item C:\Windows\System32\msvcp140.dll, C:\Windows\System32\vcruntime140.dll, C:\Windows\System32\vcruntime140_1.dll build\windows\x64\runner\Release\
+      - uses: actions/upload-artifact@v6
+        with:
+          name: atsend-windows
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error
